@@ -1,0 +1,757 @@
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus - Enterprise AI Solutions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-inter: 'Inter', sans-serif;
+            --font-geist: 'Geist Mono', monospace;
+        }
+
+        body {
+            font-family: var(--font-inter);
+            background-color: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .font-geist-mono {
+            font-family: var(--font-geist) !important;
+        }
+
+        /* 1. Viewport Animation Utils */
+        .reveal-on-scroll {
+            opacity: 0;
+            filter: blur(10px);
+            transform: translateY(20px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, opacity, filter;
+        }
+
+        .reveal-on-scroll.is-visible {
+            opacity: 1;
+            filter: blur(0);
+            transform: translateY(0);
+        }
+
+        /* 2. Background Column Clip Animation */
+        .bg-column {
+            transform-origin: top;
+            animation: col-reveal 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes col-reveal {
+            0% {
+                transform: scaleY(0);
+            }
+
+            100% {
+                transform: scaleY(1);
+            }
+        }
+
+        /* 3. Border Beam Animation */
+        @keyframes border-beam {
+            100% {
+                offset-distance: 100%;
+            }
+        }
+
+        .border-beam-btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .border-beam-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 9999px;
+            padding: 1px;
+            background: conic-gradient(from 90deg at 50% 50%, #0000 0%, #0000 50%, #fff 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: spin-beam 2s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .border-beam-btn:hover::before {
+            opacity: 1;
+        }
+
+        @keyframes spin-beam {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* 4. Text Clip Slide Down */
+        .char-reveal span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(-100%);
+            clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+            animation: text-slide-down 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes text-slide-down {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            }
+        }
+
+        /* 5. Infinite Marquee Loop */
+        @keyframes scroll {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+
+        .marquee-track {
+            animation: scroll 40s linear infinite;
+            display: flex;
+            min-width: 100%;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: space-around;
+            gap: 4rem;
+            padding-right: 4rem;
+        }
+
+        /* 6. Card Animations */
+        .stack-card {
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: absolute;
+            inset: 0;
+        }
+
+        .stack-wrapper {
+            position: relative;
+            height: 200px;
+            width: 100%;
+        }
+
+        @keyframes stack-cycle {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+                z-index: 30;
+                opacity: 1;
+                filter: blur(0px);
+            }
+
+            33% {
+                transform: translateY(15px) scale(0.95);
+                z-index: 10;
+                opacity: 0.5;
+                filter: blur(1px);
+            }
+
+            66% {
+                transform: translateY(30px) scale(0.9);
+                z-index: 20;
+                opacity: 0.3;
+                filter: blur(2px);
+            }
+        }
+
+        .stack-card:nth-child(1) {
+            animation: stack-cycle 6s infinite ease-in-out;
+            animation-delay: 0s;
+        }
+
+        .stack-card:nth-child(2) {
+            animation: stack-cycle 6s infinite ease-in-out;
+            animation-delay: -2s;
+        }
+
+        .stack-card:nth-child(3) {
+            animation: stack-cycle 6s infinite ease-in-out;
+            animation-delay: -4s;
+        }
+
+        /* Flashlight Effect */
+        .flashlight-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flashlight-card::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.06), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .flashlight-card:hover::after {
+            opacity: 1;
+        }
+
+        /* Grid Background for Problem Section */
+        .grid-bg {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        }
+
+        /* Form Styles */
+        .form-input {
+            background: rgba(24, 24, 27, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(24, 24, 27, 0.8);
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-white/20 selection:text-white">
+
+    <!-- Background Columns (Fixed) -->
+    <div class="fixed inset-0 z-0 flex justify-between pointer-events-none opacity-20">
+        <div class="w-full h-full border-r border-zinc-800 bg-column" style="animation-delay: 0.1s"></div>
+        <div class="w-full h-full border-r border-zinc-800 bg-column" style="animation-delay: 0.2s"></div>
+        <div class="w-full h-full border-r border-zinc-800 bg-column" style="animation-delay: 0.3s"></div>
+        <div class="w-full h-full border-r border-zinc-800 bg-column" style="animation-delay: 0.4s"></div>
+        <div class="w-full h-full border-r border-zinc-800 bg-column" style="animation-delay: 0.5s"></div>
+        <div class="w-full h-full border-r border-zinc-800 bg-column" style="animation-delay: 0.6s"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 border-b border-white/5 bg-black/50 backdrop-blur-xl">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+                <span class="font-medium text-sm tracking-tight text-white font-geist-mono">NEXUS</span>
+            </div>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#features"
+                    class="text-xs text-zinc-400 hover:text-white transition-colors font-geist-mono">Solutions</a>
+                <a href="#portfolio"
+                    class="text-xs text-zinc-400 hover:text-white transition-colors font-geist-mono">Case Studies</a>
+                <a href="#contact"
+                    class="text-xs text-zinc-400 hover:text-white transition-colors font-geist-mono">Contact</a>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="#"
+                    class="text-xs text-zinc-400 hover:text-white transition-colors hidden sm:block font-geist-mono">Client
+                    Login</a>
+                <button
+                    class="bg-white text-black text-xs font-medium px-4 py-2 rounded-full hover:bg-zinc-200 transition-colors flex items-center gap-1 group font-geist-mono">
+                    Book Demo
+                    <i data-lucide="calendar" class="w-3 h-3 group-hover:translate-x-0.5 transition-transform"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="z-10 pt-32 pb-20 relative">
+
+        <!-- ================= HERO SECTION ================= -->
+        <section class="max-w-6xl mx-auto px-6 mb-24">
+            <div class="max-w-3xl">
+                <!-- Logo -->
+                <div class="w-12 h-12 mb-8 reveal-on-scroll">
+                    <div
+                        class="relative w-full h-full rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center overflow-hidden">
+                        <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/170dd467-1ba6-48cf-be9f-5f23cf85512f_320w.jpg"
+                            alt="Logo" class="opacity-80 mix-blend-screen w-full h-full object-cover">
+                        <div
+                            class="bg-gradient-to-t from-black via-transparent to-transparent absolute top-0 right-0 bottom-0 left-0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Animated Title -->
+                <h1 class="text-5xl md:text-7xl font-medium tracking-tight text-white mb-6 leading-[1.1] char-reveal">
+                    <span style="animation-delay: 0.1s;"
+                        class="tracking-tight font-geist-mono font-semibold">Intelligent</span>
+                    <span style="animation-delay: 0.2s;"
+                        class="tracking-tight font-geist-mono font-semibold">automation</span>
+                    <span style="animation-delay: 0.3s;" class="tracking-tight font-geist-mono font-semibold">for</span>
+                    <br class="hidden md:block">
+                    <span class="text-zinc-500 tracking-tight font-geist-mono font-semibold"
+                        style="animation-delay: 0.4s;">enterprise</span>
+                    <span class="text-zinc-500 tracking-tight font-geist-mono font-semibold"
+                        style="animation-delay: 0.5s;">growth.</span>
+                </h1>
+
+                <p class="text-lg text-zinc-400 mb-8 max-w-xl leading-relaxed reveal-on-scroll font-geist-mono">
+                    We build and deploy custom AI agents that integrate seamlessly into your business operations. Reduce
+                    overhead, eliminate errors, and scale your workforce instantly.
+                </p>
+
+                <!-- Button with Border Beam -->
+                <div class="reveal-on-scroll flex gap-4">
+                    <button
+                        class="border-beam-btn relative group bg-zinc-900 text-white px-6 py-3 rounded-full text-sm font-medium border border-zinc-800">
+                        <span class="relative z-10 flex items-center gap-2 font-geist-mono">
+                            Talk to an Expert
+                            <i data-lucide="arrow-right"
+                                class="w-4 h-4 text-zinc-500 group-hover:text-yellow-200 transition-colors"></i>
+                        </span>
+                    </button>
+                    <button
+                        class="text-zinc-400 hover:text-white px-6 py-3 text-sm font-medium font-geist-mono transition-colors">
+                        View Case Studies
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SOCIAL PROOF (MARQUEE) ================= -->
+        <section
+            class="mb-32 border-y border-white/5 bg-black/50 backdrop-blur-sm py-10 overflow-hidden reveal-on-scroll">
+            <p class="text-center text-xs text-zinc-500 mb-6 uppercase tracking-wider font-medium font-geist-mono">
+                Trusted by industry leaders at</p>
+
+            <div
+                class="relative w-full flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,white_20%,white_80%,transparent)]">
+                <!-- Wrapper for the track -->
+                <div class="flex w-max">
+                    <!-- Set 1 -->
+                    <div class="marquee-track">
+                        <span class="text-lg font-bold text-zinc-600 flex gap-2 items-center font-geist-mono"><i
+                                data-lucide="hexagon" class="w-5 h-5"></i> GlobalFin</span>
+                        <span class="text-lg font-bold text-zinc-600 flex gap-2 items-center font-geist-mono"><i
+                                data-lucide="triangle" class="w-5 h-5"></i> Apex Health</span>
+                        <span class="text-lg font-bold text-zinc-600 flex gap-2 items-center font-geist-mono"><i
+                                data-lucide="box" class="w-5 h-5"></i> Logistics.io</span>
+                        <span class="text-lg font-bold text-zinc-600 flex gap-2 items-center font-geist-mono"><i
+                                data-lucide="circle" class="w-5 h-5"></i> OmniRetail</span>
+                        <span class="text-lg font-bold text-zinc-600 flex gap-2 items-center font-geist-mono"><i
+                                data-lucide="cpu" class="w-5 h-5"></i> TechCorp</span>
+                        <span class="text-lg font-bold text-zinc-600 flex gap-2 items-center font-geist-mono"><i
+                                data-lucide="command" class="w-5 h-5"></i> CmdLegal</span>
+                        <span class="text-lg font-bold text-zinc-600 flex gap-2 items-center font-geist-mono"><i
+                                data-lucide="layers" class="w-5 h-5"></i> BuildStack</span>
+                    </div>
+                    <!-- Set 2 (Duplicate for infinite loop) -->
+                    <div class="marquee-track" aria-hidden="true">
+                        <span class="text-lg font-bold text-zinc-600 flex gap-2 items-center font-geist-mono"><i
+                                data-lucide="hexagon" class="w-5 h-5"></i> GlobalFin</span>
+                        <span class="text-lg font-bold text-zinc-600 flex gap-2 items-center font-geist-mono"><i
+                                data-lucide="triangle" class="w-5 h-5"></i> Apex Health</span>
+                        <span class="text-lg font-bold text-zinc-600 flex gap-2 items-center font-geist-mono"><i
+                                data-lucide="box" class="w-5 h-5"></i> Logistics.io</span>
+                        <span class="text-lg font-bold text-zinc-600 flex gap-2 items-center font-geist-mono"><i
+                                data-lucide="circle" class="w-5 h-5"></i> OmniRetail</span>
+                        <span class="text-lg font-bold text-zinc-600 flex gap-2 items-center font-geist-mono"><i
+                                data-lucide="cpu" class="w-5 h-5"></i> TechCorp</span>
+                        <span class="text-lg font-bold text-zinc-600 flex gap-2 items-center font-geist-mono"><i
+                                data-lucide="command" class="w-5 h-5"></i> CmdLegal</span>
+                        <span class="text-lg font-bold text-zinc-600 flex gap-2 items-center font-geist-mono"><i
+                                data-lucide="layers" class="w-5 h-5"></i> BuildStack</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PROBLEM / SOLUTION SECTION ================= -->
+        <section id="problem" class="max-w-6xl mx-auto px-6 mb-32 reveal-on-scroll">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+                <!-- The Problem -->
+                <div class="relative">
+                    <div
+                        class="absolute -left-10 top-0 bottom-0 w-[1px] bg-gradient-to-b from-transparent via-red-500/20 to-transparent">
+                    </div>
+                    <h2 class="text-3xl font-medium text-white mb-6 font-geist-mono">The Operational Bottleneck</h2>
+                    <p class="text-zinc-400 mb-8 leading-relaxed font-geist-mono">
+                        Scaling your business shouldn't mean linear growth in headcount. Manual processes create
+                        communication overhead, increase error rates, and slow down your execution speed.
+                    </p>
+
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3 text-sm text-zinc-500 font-geist-mono">
+                            <i data-lucide="x-circle" class="w-5 h-5 text-red-900/50 shrink-0"></i>
+                            <span>Slow customer response times impacting retention</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-zinc-500 font-geist-mono">
+                            <i data-lucide="x-circle" class="w-5 h-5 text-red-900/50 shrink-0"></i>
+                            <span>Expensive operational costs for repetitive tasks</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-zinc-500 font-geist-mono">
+                            <i data-lucide="x-circle" class="w-5 h-5 text-red-900/50 shrink-0"></i>
+                            <span>Human error in critical data entry &amp; compliance</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- The Solution (Visual) -->
+                <div class="relative group">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-blue-500/10 rounded-xl blur-xl opacity-50 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <div class="relative bg-zinc-900/80 border border-white/10 rounded-xl p-8 backdrop-blur-sm grid-bg">
+                        <div class="flex justify-between items-center mb-6">
+                            <div class="flex items-center gap-2">
+                                <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                                <span class="text-xs font-mono text-emerald-500">SYSTEM OPTIMAL</span>
+                            </div>
+                            <span class="text-xs text-zinc-500 font-mono">Real-time Metrics</span>
+                        </div>
+
+                        <!-- Abstract Business Metrics Vis -->
+                        <div class="space-y-6">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-zinc-500 font-geist-mono">Order Processing</span>
+                                <span class="text-xs text-emerald-400 font-geist-mono">+142% Speed</span>
+                            </div>
+                            <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden">
+                                <div class="bg-emerald-500 h-full w-[85%] rounded-full"></div>
+                            </div>
+
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-zinc-500 font-geist-mono">Cost Per Unit</span>
+                                <span class="text-xs text-blue-400 font-geist-mono">-68% Reduction</span>
+                            </div>
+                            <div class="w-full bg-zinc-800 h-1 rounded-full overflow-hidden">
+                                <div class="bg-blue-500 h-full w-[32%] rounded-full"></div>
+                            </div>
+
+                            <div
+                                class="mt-8 p-4 bg-black/50 rounded border border-white/5 flex justify-between items-center">
+                                <div class="text-center">
+                                    <div class="text-xl font-bold text-white">24/7</div>
+                                    <div class="text-[10px] text-zinc-500 uppercase">Availability</div>
+                                </div>
+                                <div class="w-[1px] h-8 bg-white/10"></div>
+                                <div class="text-center">
+                                    <div class="text-xl font-bold text-white">ROI</div>
+                                    <div class="text-[10px] text-zinc-500 uppercase">Positive &lt; 3 Mo</div>
+                                </div>
+                                <div class="w-[1px] h-8 bg-white/10"></div>
+                                <div class="text-center">
+                                    <div class="text-xl font-bold text-white">0%</div>
+                                    <div class="text-[10px] text-zinc-500 uppercase">Downtime</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= FEATURES SECTION ================= -->
+        <section id="features" class="max-w-6xl mx-auto px-6 mb-24">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 reveal-on-scroll">
+                <div class="max-w-lg">
+                    <h2 class="text-3xl font-medium text-white mb-4 font-geist-mono">Tailored for Business Impact</h2>
+                    <p class="text-zinc-400 font-geist-mono">Enterprise-grade solutions that integrate with your
+                        existing CRM, ERP, and data pipelines.</p>
+                </div>
+                <a href="#contact"
+                    class="hidden md:flex items-center gap-2 text-sm text-white hover:text-emerald-400 transition-colors font-geist-mono mt-4 md:mt-0">
+                    Consult with us <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <!-- Card 1: Workflow Integration -->
+                <div
+                    class="flashlight-card group rounded-xl border border-white/10 bg-zinc-900/40 p-8 h-[360px] flex flex-col justify-between reveal-on-scroll">
+                    <div>
+                        <div
+                            class="w-10 h-10 rounded-lg bg-zinc-800 flex items-center justify-center mb-4 border border-white/5">
+                            <i data-lucide="network" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <h3 class="text-lg font-medium text-white mb-2 font-geist-mono">Seamless Integration</h3>
+                        <p class="text-sm text-zinc-500 leading-relaxed font-geist-mono">We connect directly to
+                            Salesforce, HubSpot, SAP, and internal databases without disrupting your current workflow.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-4 opacity-50 mt-8">
+                        <div class="h-8 w-20 bg-zinc-800 rounded animate-pulse"></div>
+                        <div class="h-8 w-20 bg-zinc-800 rounded"></div>
+                        <div class="h-8 w-20 bg-zinc-800 rounded"></div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Strategic Insights -->
+                <div
+                    class="flashlight-card group rounded-xl border border-white/10 bg-zinc-900/40 p-8 h-[360px] flex flex-col justify-between reveal-on-scroll">
+                    <div>
+                        <div
+                            class="w-10 h-10 rounded-lg bg-zinc-800 flex items-center justify-center mb-4 border border-white/5">
+                            <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <h3 class="text-lg font-medium text-white mb-2 font-geist-mono">Real-time Intelligence</h3>
+                        <p class="text-sm text-zinc-500 leading-relaxed font-geist-mono">Turn raw data into actionable
+                            business decisions. Our agents monitor KPIs 24/7 and alert you only when necessary.</p>
+                    </div>
+                    <div class="mt-8">
+                        <div class="flex items-end justify-between gap-1 h-16">
+                            <div class="w-1/5 bg-emerald-500/20 h-[40%] rounded-sm"></div>
+                            <div class="w-1/5 bg-emerald-500/30 h-[60%] rounded-sm"></div>
+                            <div class="w-1/5 bg-emerald-500/40 h-[50%] rounded-sm"></div>
+                            <div class="w-1/5 bg-emerald-500/60 h-[80%] rounded-sm"></div>
+                            <div class="w-1/5 bg-emerald-500 h-[90%] rounded-sm shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PORTFOLIO / CASE STUDIES ================= -->
+        <section id="portfolio" class="max-w-6xl mx-auto px-6 mb-32 reveal-on-scroll">
+            <div class="mb-12">
+                <span class="text-xs font-mono text-emerald-500 uppercase tracking-widest mb-2 block">Proven
+                    Results</span>
+                <h2 class="text-3xl font-medium text-white font-geist-mono">Transforming Industries</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Case Study 1 -->
+                <div
+                    class="group relative rounded-xl overflow-hidden border border-white/10 bg-zinc-900/50 hover:bg-zinc-900 transition-colors">
+                    <div class="h-48 bg-gradient-to-br from-zinc-800 to-zinc-900 p-6 flex flex-col justify-end">
+                        <i data-lucide="landmark" class="w-8 h-8 text-white mb-4"></i>
+                        <span class="text-xs font-mono text-zinc-400 mb-1">Fintech</span>
+                        <h3 class="text-xl font-medium text-white">Global Payment Processing</h3>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-sm text-zinc-400 mb-4 font-geist-mono leading-relaxed">
+                            Automated fraud detection and reconciliation for a leading payment processor.
+                        </p>
+                        <div class="flex gap-4 border-t border-white/5 pt-4">
+                            <div>
+                                <div class="text-lg font-bold text-emerald-400">99.9%</div>
+                                <div class="text-[10px] text-zinc-500 uppercase">Accuracy</div>
+                            </div>
+                            <div>
+                                <div class="text-lg font-bold text-white">$2.4M</div>
+                                <div class="text-[10px] text-zinc-500 uppercase">Saved/Yr</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 2 -->
+                <div
+                    class="group relative rounded-xl overflow-hidden border border-white/10 bg-zinc-900/50 hover:bg-zinc-900 transition-colors">
+                    <div class="h-48 bg-gradient-to-br from-zinc-800 to-zinc-900 p-6 flex flex-col justify-end">
+                        <i data-lucide="shopping-cart" class="w-8 h-8 text-white mb-4"></i>
+                        <span class="text-xs font-mono text-zinc-400 mb-1">E-Commerce</span>
+                        <h3 class="text-xl font-medium text-white">Inventory Optimization</h3>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-sm text-zinc-400 mb-4 font-geist-mono leading-relaxed">
+                            Dynamic pricing and stock management agents for a multi-national retailer.
+                        </p>
+                        <div class="flex gap-4 border-t border-white/5 pt-4">
+                            <div>
+                                <div class="text-lg font-bold text-emerald-400">35%</div>
+                                <div class="text-[10px] text-zinc-500 uppercase">Margin Inc.</div>
+                            </div>
+                            <div>
+                                <div class="text-lg font-bold text-white">12hrs</div>
+                                <div class="text-[10px] text-zinc-500 uppercase">Saved/Day</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 3 -->
+                <div
+                    class="group relative rounded-xl overflow-hidden border border-white/10 bg-zinc-900/50 hover:bg-zinc-900 transition-colors">
+                    <div class="h-48 bg-gradient-to-br from-zinc-800 to-zinc-900 p-6 flex flex-col justify-end">
+                        <i data-lucide="stethoscope" class="w-8 h-8 text-white mb-4"></i>
+                        <span class="text-xs font-mono text-zinc-400 mb-1">Healthcare</span>
+                        <h3 class="text-xl font-medium text-white">Patient Triage System</h3>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-sm text-zinc-400 mb-4 font-geist-mono leading-relaxed">
+                            AI-driven scheduling and preliminary diagnosis support for hospital networks.
+                        </p>
+                        <div class="flex gap-4 border-t border-white/5 pt-4">
+                            <div>
+                                <div class="text-lg font-bold text-emerald-400">40%</div>
+                                <div class="text-[10px] text-zinc-500 uppercase">Wait Reduction</div>
+                            </div>
+                            <div>
+                                <div class="text-lg font-bold text-white">50k+</div>
+                                <div class="text-[10px] text-zinc-500 uppercase">Patients</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= CONTACT SECTION ================= -->
+        <section id="contact" class="max-w-6xl mx-auto px-6 mb-32 reveal-on-scroll">
+            <div class="rounded-2xl border border-white/10 bg-zinc-900/30 p-8 md:p-12 overflow-hidden relative">
+                <!-- Decorative background elements -->
+                <div class="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl">
+                </div>
+                <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-60 h-60 bg-blue-500/10 rounded-full blur-3xl">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 relative z-10">
+                    <div>
+                        <h2 class="text-3xl md:text-4xl font-medium text-white mb-4 font-geist-mono">Ready to modernize
+                            your operations?</h2>
+                        <p class="text-zinc-400 mb-8 font-geist-mono">
+                            Schedule a consultation with our solutions architects. We'll analyze your current workflows
+                            and propose a custom AI roadmap.
+                        </p>
+
+                        <div class="space-y-6">
+                            <div class="flex items-start gap-4">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center shrink-0 border border-white/5">
+                                    <i data-lucide="mail" class="w-4 h-4 text-white"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-medium text-white font-geist-mono">Email Us</div>
+                                    <div class="text-sm text-zinc-500 font-geist-mono">enterprise@nexus.ai</div>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center shrink-0 border border-white/5">
+                                    <i data-lucide="map-pin" class="w-4 h-4 text-white"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-medium text-white font-geist-mono">Headquarters</div>
+                                    <div class="text-sm text-zinc-500 font-geist-mono">101 AI Blvd, San Francisco, CA
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-500 mb-1 font-geist-mono">First
+                                    Name</label>
+                                <input type="text" class="w-full px-4 py-3 rounded-md text-sm text-white form-input"
+                                    placeholder="Jane">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-500 mb-1 font-geist-mono">Last
+                                    Name</label>
+                                <input type="text" class="w-full px-4 py-3 rounded-md text-sm text-white form-input"
+                                    placeholder="Doe">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 mb-1 font-geist-mono">Work
+                                Email</label>
+                            <input type="email" class="w-full px-4 py-3 rounded-md text-sm text-white form-input"
+                                placeholder="jane@company.com">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 mb-1 font-geist-mono">Company
+                                Name</label>
+                            <input type="text" class="w-full px-4 py-3 rounded-md text-sm text-white form-input"
+                                placeholder="Acme Inc.">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-500 mb-1 font-geist-mono">Message</label>
+                            <textarea rows="4" class="w-full px-4 py-3 rounded-md text-sm text-white form-input"
+                                placeholder="Tell us about your automation needs..."></textarea>
+                        </div>
+                        <button type="button"
+                            class="w-full bg-white text-black font-medium py-3 rounded-md hover:bg-zinc-200 transition-colors font-geist-mono">
+                            Send Request
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <footer
+            class="max-w-6xl mx-auto px-6 mt-24 py-12 border-t border-white/5 flex justify-between items-center text-zinc-600 text-sm">
+            <div class="font-geist-mono">
+                © 2024 Nexus Enterprise Solutions.
+            </div>
+            <div class="flex gap-4 items-center">
+                <button
+                    class="flex items-center gap-2 bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-md hover:text-white transition-colors">
+                    <i data-lucide="shield-check" class="w-3 h-3 text-emerald-500"></i>
+                    <span class="font-geist-mono">SOC2 Compliant</span>
+                </button>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // Init Icons
+        lucide.createIcons();
+
+        // Flashlight Effect Script
+        const cards = document.querySelectorAll('.flashlight-card');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        // Intersection Observer for "Animate on View"
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target); // Stop observing once revealed
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal-on-scroll').forEach((element) => {
+            observer.observe(element);
+        });
+    </script>
+
+
+</body>
+
+</html>
